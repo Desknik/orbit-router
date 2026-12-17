@@ -13,7 +13,7 @@ sentence ──► rules ──► (optional) mmBERT-small int8 ──► argume
 - **Rules first.** A sentence with an opening verb and one clear target, or a volume/media phrase, is decided in about a millisecond.
 - **The model is optional.** A fine-tuned [mmBERT-small](https://huggingface.co/jhu-clsp/mmBERT-small) (MIT), int8 ONNX, ~170 MB, runs on CPU and picks up phrasings the rules miss ("bota um som mais baixo").
 - **The model never acts alone.** It only proposes an intent. The app name, the volume or the site is read again from your words by plain code, must exist, and must not be on the denylist (password managers, system settings, security prompts). When anything is doubtful the sentence is returned as *not handled*.
-- **Closed set of actions.** Open an app, open a whitelisted site, volume/mute, play/pause/next/previous, arithmetic. Nothing runs a string a person or a model wrote.
+- **Closed set of actions.** Each command below has its own strict parser and a fixed OS call. Nothing runs a string a person or a model wrote, and nothing deletes, sends or quits anything.
 
 ## Try it
 
@@ -35,6 +35,14 @@ Example sentences (English and Portuguese; the rules and the model understand bo
 | `play` / `pause` / `next song` / `próxima música` | controls Spotify or Music |
 | `open github` / `abre o youtube` | opens a known site in the browser |
 | `12% of 250` / `1 + 1` | answered locally, no model |
+| `dark mode` / `ativa o modo escuro` / `alterna o modo escuro` | switches the appearance |
+| `lock the screen` / `bloqueia a tela` | locks the session |
+| `take a screenshot` / `tira um print` | starts the system's screenshot tool (region to clipboard) |
+| `minimize the window` / `tela cheia` | minimizes / toggles full screen of the front window (macOS) |
+| `open the downloads folder` / `abre a pasta documentos` | opens a known folder |
+| `search cats on youtube` / `pesquisa gatos no youtube` | opens the search (only when the engine is named: Google, YouTube, Maps) |
+| `what time is it` / `que dia é hoje` | answered from the clock |
+| `standby` / `modo espera` / `desliga o orbit` | nothing runs; the outcome says `assistant: standby|stop` so the host app decides |
 | `tell me a story` | not handled: returned for an assistant |
 
 Every run prints the time it took and why a sentence was left out (`abstain`, `no-app`, `invalid-args`, `denied`…).
@@ -71,8 +79,10 @@ Ports and adapters: `IntentRouter` (rules, mmBERT, cascade) and `SystemActions` 
 ## Status and honest limits
 
 - The data the model was fine-tuned and evaluated on is synthetic text (no real audio), written by one author; treat the accuracy figures as a smoke test, not a benchmark. Measured on an Apple M5: ~94% on the held-out set, ~5–8 ms warm, ~730–850 MB resident.
-- Only four intents act today: open app, open site, media, volume. The model knows twelve labels; the other eight are always passed on.
-- More commands (brightness, windows, lock screen, timers…) and a retrain on them are planned; every new command needs a deterministic argument parser and a safety tier before it can run.
+- The commands in the table are **rules only**: the model has twelve labels and none of the new ones, so a rephrasing the rules do not know goes to the assistant until the model is retrained with them. Four of the twelve act today (app, site, media, volume); the rest are always passed on.
+- Verified on macOS: parsers, argument vectors (against a fake exec) and AppleScript syntax. Dark mode and window control need the Automation / Accessibility grant for the terminal or host app. On macOS "lock the screen" puts the display to sleep, which locks only if the Mac asks for a password right away. Windows and Linux adapters are only tested against a fake exec (Linux: GNOME tools; window control is macOS-only for now).
+- A search without a named engine ("search the weather") is a question, so it is left to the assistant instead of opening a tab.
+- Next: brightness, timers, quitting apps and anything that sends or deletes need a confirmation tier before they can run, and a retrain so the model can propose the new intents.
 
 ## License
 

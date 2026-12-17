@@ -1,3 +1,5 @@
+import type { KnownFolder } from '../domain/commands'
+import type { DesktopCommands } from '../ports/desktop-commands'
 import type { Intent } from '../domain/intents'
 import type { MediaAction } from '../domain/media'
 import type { InstalledApp } from '../domain/open-app'
@@ -76,5 +78,30 @@ export class RecordingActions implements SystemActions {
     this.calls.push('mute')
     this.muted = true
     return { level: this.level, muted: true }
+  }
+}
+
+/** Records the desktop commands it was asked to run. */
+export class RecordingCommands implements DesktopCommands {
+  calls: string[] = []
+  fail = false
+  private record(call: string): Promise<void> {
+    this.calls.push(call)
+    return this.fail ? Promise.reject(new Error('boom')) : Promise.resolve()
+  }
+  setAppearance(mode: 'dark' | 'light' | 'toggle') {
+    return this.record(`appearance:${mode}`)
+  }
+  lockScreen() {
+    return this.record('lock')
+  }
+  screenshot() {
+    return this.record('screenshot')
+  }
+  windowAction(action: 'minimize' | 'fullscreen') {
+    return this.record(`window:${action}`)
+  }
+  openFolder(folder: KnownFolder) {
+    return this.record(`folder:${folder}`)
   }
 }

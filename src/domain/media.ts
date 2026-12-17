@@ -20,7 +20,7 @@ const VOCABULARY = new Set(
     'pausa pausar pause para stop a o as os da de do musica musicas som audio faixa track song songs music ' +
     'play toca tocar continua continuar retoma retomar resume unpause despausa despausar ' +
     'proxima proximo next skip pula pular avanca avancar passa passar anterior previous volta voltar back ' +
-    'the this que esta tocando playing current atual ' +
+    'the this que esta essa esse tocando playing current atual ' +
     'orbit ei hey oi ok entao ai ae favor please pra mim me for agora now por'
   ).split(' '),
 )

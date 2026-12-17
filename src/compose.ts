@@ -4,6 +4,7 @@ import { createPlatformAdapters } from './adapters/platform'
 import { RulesIntentRouter } from './adapters/rules-router'
 import { buildIndex, routeUtterance, type PermissionLevel, type RouteOutcome } from './application/route-utterance'
 import type { IntentRouter } from './ports/intent-router'
+import type { DesktopCommands } from './ports/desktop-commands'
 import type { AppCatalog, SystemActions } from './ports/system-actions'
 import { MODEL } from './model'
 import { isDeniedApp, isDeniedQuery } from './safety/denylist'
@@ -14,7 +15,7 @@ export interface RouterOptions {
   readonly modelDir: string | null
   readonly permission?: PermissionLevel
   /** Replace the OS (tests and `--dry-run`). */
-  readonly platform?: { catalog: AppCatalog; actions: SystemActions } | null
+  readonly platform?: { catalog: AppCatalog; actions: SystemActions; commands?: DesktopCommands } | null
 }
 
 /** The router of this repo: rules first, the optional model second, then argument validation. */
@@ -22,7 +23,7 @@ export class OrbitRouter {
   private readonly model: IntentRouter | null
   private readonly router: IntentRouter
   private index: Promise<AppIndex> | null = null
-  private readonly platform: { catalog: AppCatalog; actions: SystemActions } | null
+  private readonly platform: { catalog: AppCatalog; actions: SystemActions; commands?: DesktopCommands } | null
 
   constructor(private readonly options: RouterOptions) {
     this.platform = options.platform === undefined ? createPlatformAdapters(process.platform) : options.platform
@@ -43,6 +44,7 @@ export class OrbitRouter {
       router: this.router,
       catalog: platform.catalog,
       actions: platform.actions,
+      commands: platform.commands,
       permission: this.options.permission ?? 'approve',
       isDenied: (target) => ('query' in target ? isDeniedQuery(target.query) : isDeniedApp(target)),
       minConfidence: MODEL.threshold,

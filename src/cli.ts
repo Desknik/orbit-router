@@ -6,6 +6,7 @@ import { evaluateExpression } from './math'
 import { downloadModel, defaultModelDir, modelReady, resolveModelDir } from './model'
 import type { PermissionLevel } from './application/route-utterance'
 import type { InstalledApp } from './domain/open-app'
+import type { DesktopCommands } from './ports/desktop-commands'
 import type { AppCatalog, SystemActions } from './ports/system-actions'
 
 const HELP = `orbit-router: local commands without a cloud call.
@@ -73,6 +74,27 @@ class DryRunActions implements SystemActions {
   }
 }
 
+class DryRunCommands implements DesktopCommands {
+  private say(text: string) {
+    console.log(`  [dry-run] ${text}`)
+  }
+  async setAppearance(mode: 'dark' | 'light' | 'toggle') {
+    this.say(`would switch appearance (${mode})`)
+  }
+  async lockScreen() {
+    this.say('would lock the screen')
+  }
+  async screenshot() {
+    this.say('would start the screenshot tool')
+  }
+  async windowAction(action: 'minimize' | 'fullscreen') {
+    this.say(`would ${action} the front window`)
+  }
+  async openFolder(folder: string) {
+    this.say(`would open the ${folder} folder`)
+  }
+}
+
 async function main() {
   const { flags, rest } = parse(process.argv.slice(2))
   const [first, second] = rest
@@ -87,11 +109,11 @@ async function main() {
   }
 
   const modelDir = flags.noModel ? null : resolveModelDir(flags.model)
-  let platform: { catalog: AppCatalog; actions: SystemActions } | undefined
+  let platform: { catalog: AppCatalog; actions: SystemActions; commands: DesktopCommands } | undefined
   if (flags.dryRun) {
     const { createPlatformAdapters } = await import('./adapters/platform')
     const real = createPlatformAdapters(process.platform)
-    platform = real ? { catalog: real.catalog, actions: new DryRunActions() } : undefined
+    platform = real ? { catalog: real.catalog, actions: new DryRunActions(), commands: new DryRunCommands() } : undefined
   }
   const router = new OrbitRouter({ modelDir, permission: flags.permission, ...(platform ? { platform } : {}) })
 

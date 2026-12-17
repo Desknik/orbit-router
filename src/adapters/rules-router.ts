@@ -1,4 +1,5 @@
 import type { IntentRouter, RouteRequest, RouteResult } from '../ports/intent-router'
+import { intentOfCommand, parseDesktopCommand } from '../domain/commands'
 import { parseMediaCommand } from '../domain/media'
 import { extractOpenTarget } from '../domain/open-app'
 import { parseOpenUrl } from '../domain/open-url'
@@ -16,6 +17,8 @@ export class RulesIntentRouter implements IntentRouter {
 
   async route(request: RouteRequest): Promise<RouteResult> {
     const text = request.utterance
+    const desktop = parseDesktopCommand(text)
+    if (desktop) return { intent: intentOfCommand(desktop), confidence: 1, abstain: false }
     if (parseVolumeCommand(text)) return { intent: 'system_volume', confidence: 1, abstain: false }
     if (parseMediaCommand(text)) return { intent: 'control_media', confidence: 1, abstain: false }
     if (parseOpenUrl(text)?.verbal) return { intent: 'open_url', confidence: 1, abstain: false }

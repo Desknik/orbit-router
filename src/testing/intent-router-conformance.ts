@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isActionable, MODEL_INTENTS } from '../domain/intents'
+import { isActionable, MODEL_INTENTS, RULE_INTENTS } from '../domain/intents'
 import type { IntentRouter } from '../ports/intent-router'
 
 /**
@@ -16,7 +16,7 @@ export function describeIntentRouterConformance(
     it('answers with a known intent and a confidence in 0..1', async () => {
       const router = await create()
       const result = await router.route({ utterance: samples.confident })
-      expect(MODEL_INTENTS).toContain(result.intent)
+      expect([...MODEL_INTENTS, ...RULE_INTENTS]).toContain(result.intent)
       expect(result.confidence).toBeGreaterThanOrEqual(0)
       expect(result.confidence).toBeLessThanOrEqual(1)
       expect(result.abstain).toBe(false)
