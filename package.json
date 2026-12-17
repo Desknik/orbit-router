@@ -1,0 +1,17 @@
+{
+  "name": "orbit-router",
+  "version": "0.1.0",
+  "description": "Local intent router for voice and text commands: open apps, volume, media, sites. Rules first, an optional small ONNX model second, never a cloud call.",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "bin": { "orbit-router": "dist/cli.js" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "cli": "tsx src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "optionalDependencies": { "onnxruntime-node": "^1.20.0" },
+  "devDependencies": { "@types/node": "^22.0.0", "tsx": "^4.19.0", "typescript": "^5.6.0", "vitest": "^2.1.0" },
+  "engines": { "node": ">=20" }
+}

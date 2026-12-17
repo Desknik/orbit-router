@@ -1,0 +1,40 @@
+{
+  "id": "overlay-router-mmbert-small-int8",
+  "hosted": true,
+  "license": "mit",
+  "baseModel": "jhu-clsp/mmBERT-small",
+  "temperature": 2.45,
+  "threshold": 0.845,
+  "maxTokens": 48,
+  "labels": [
+    "open_application",
+    "open_url",
+    "control_media",
+    "system_volume",
+    "calculate",
+    "translate",
+    "read_selection",
+    "computer_use_click",
+    "web_search",
+    "ask_question",
+    "complex_agent_task",
+    "unknown"
+  ],
+  "files": [
+    {
+      "path": "onnx/model_int8.onnx",
+      "bytes": 141552798,
+      "sha256": "f2cc3b485f35fc7f05ff28abf5e66645662a9ecc1e564ee72e3540a85a4aa6e8"
+    },
+    {
+      "path": "tokenizer.json",
+      "bytes": 34363440,
+      "sha256": "c53f8401bf5306c3ce00341813f48f3f7f50a1d5d740f6caf359578061aee937"
+    }
+  ],
+  "_note": "Pins the fine-tuned mmBERT-small int8 export. Files are fetched from the GitHub release named below and checked by size and sha256 before use.",
+  "release": {
+    "repo": "Desknik/orbit-router",
+    "tag": "model-v1"
+  }
+}
